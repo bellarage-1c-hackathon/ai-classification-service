@@ -1,0 +1,43 @@
+services:
+  backend:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    container_name: ai_backend
+    ports:
+      - "8000:8000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - crm-shared-network
+  nginx:
+    image: nginx:latest
+    container_name: nginx
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ../nginx/conf.d:/etc/nginx/conf.d
+      - ./certbot/www:/var/www/certbot
+      - ./certbot/conf:/etc/letsencrypt
+    networks:
+      - crm-shared-network
+  certbot:
+    image: certbot/certbot
+    container_name: certbot
+    volumes:
+      - ./certbot/www:/var/www/certbot
+      - ./certbot/conf:/etc/letsencrypt
+    networks:
+      - crm-shared-network
+
+# docker compose -f compose/docker-compose.yml --env-file .env run --rm certbot certonly --webroot   --webroot-path=/var/www/certbot   -d tele.savebit.ru -d www.tele.savebit.ru --email khasanknyazev81@gmail.com   --agree-tos --no-eff-email
+
+volumes:
+  pgdata:
+    driver: local
+
+networks:
+  crm-shared-network:
+    driver: bridge
